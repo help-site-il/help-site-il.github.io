@@ -21,7 +21,7 @@
 
   var S = {
     he: {
-      title: "\u{1F4D4} היומן שלי", close: "סגירת היומן", chip: "\u{1F4D4} היומן שלי",
+      title: "\u{1F4D4} היומן שלי", close: "סגירת היומן", chip: "\u{1F4D4} היומן שלי", chatBtn: "\u{1F4D4} לכתוב ביומן שלי",
       introH: "לפני שמתחילים",
       intro: [
         "כאן אפשר לסמן כל יום איך עבר עליך, ולכתוב כמה מילים אם רוצים. ככה אפשר לראות לאורך זמן מתי היה קשה ומתי היה טוב.",
@@ -65,7 +65,7 @@
       risk: 'נשמע שקשה מאוד עכשיו, ואת/ה לא לבד. ער״ן <a href="tel:1201" dir="ltr">1201</a> (24 שעות) · סכנה מיידית <a href="tel:100" dir="ltr">100</a>. אפשר גם <a href="#" data-diary-chat="">לדבר איתנו בצ\'אט</a>.'
     },
     en: {
-      title: "\u{1F4D4} My diary", close: "Close the diary", chip: "\u{1F4D4} My diary",
+      title: "\u{1F4D4} My diary", close: "Close the diary", chip: "\u{1F4D4} My diary", chatBtn: "\u{1F4D4} Write in my diary",
       introH: "Before you start",
       intro: [
         "Here you can mark how each day went, and write a few words if you like. Over time you can see when things were hard and when they were good.",
@@ -109,7 +109,7 @@
       risk: 'It sounds like things are very hard right now, and you are not alone. ERAN (Israel) <a href="tel:1201">1201</a>, 24 hours · Immediate danger <a href="tel:100">100</a>. You can also <a href="#" data-diary-chat="">talk to us in the chat</a>.'
     },
     ar: {
-      title: "\u{1F4D4} يومياتي", close: "إغلاق اليوميات", chip: "\u{1F4D4} يومياتي",
+      title: "\u{1F4D4} يومياتي", close: "إغلاق اليوميات", chip: "\u{1F4D4} يومياتي", chatBtn: "\u{1F4D4} أكتب في يومياتي",
       introH: "قبل أن تبدأ",
       intro: [
         "هنا يمكنك أن تسجّل كل يوم كيف كان يومك، وأن تكتب بضع كلمات إن أردت. هكذا ترى مع الوقت متى كان الأمر صعبًا ومتى كان جيدًا.",
@@ -682,6 +682,13 @@
     b.onclick = function () { openDiary(d.getElementById("chatToggle")); };
     return b;
   }
+  // Button under a chat topic's reply, next to the notebook button (same look: "calm-btn").
+  function makeDiaryBtn() {
+    var b = el("button", "calm-btn", T.chatBtn); b.type = "button";
+    b.style.marginTop = "8px"; b.style.marginInlineStart = "6px";
+    b.onclick = function () { openDiary(d.getElementById("chatToggle")); };
+    return b;
+  }
 
   d.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-diary-open]");
@@ -700,4 +707,5 @@
   window.openDiary = openDiary;
   window.closeDiary = closeDiary;
   window.makeDiaryChip = makeDiaryChip;
+  window.makeDiaryBtn = makeDiaryBtn;
 })();
