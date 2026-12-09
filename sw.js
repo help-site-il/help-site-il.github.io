@@ -4,7 +4,7 @@
    - Fonts and icons: saved copy first (they almost never change).
    Nothing is sent anywhere and no personal data is stored; only copies of the site's own files.
    To force every device to refresh its saved files, change VERSION. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'help-site-' + VERSION;
 const BASE = self.registration.scope;
 const PRECACHE = [
@@ -23,6 +23,8 @@ const PRECACHE = [
   // (subpages use 349095aa, home pages use 78733bf1 + 9ae346ed), so they are precached too.
   // If a CSS file is renamed (new hash), update its name here.
   'assets/349095aa.css', 'assets/78733bf1.css', 'assets/9ae346ed.css',
+  // "My diary" script (home pages). If it is renamed (diary-v2.js...), update it here too.
+  'assets/diary-v1.js',
 ].map(function (p) { return new URL(p, BASE).href; });
 
 self.addEventListener('install', function (e) {
