@@ -4,7 +4,7 @@
    - Fonts and icons: saved copy first (they almost never change).
    Nothing is sent anywhere and no personal data is stored; only copies of the site's own files.
    To force every device to refresh its saved files, change VERSION. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'help-site-' + VERSION;
 const BASE = self.registration.scope;
 const PRECACHE = [
@@ -19,8 +19,10 @@ const PRECACHE = [
   'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/heebo-hebrew.woff2', 'fonts/heebo-latin.woff2',
   'fonts/rubik-hebrew.woff2', 'fonts/rubik-latin.woff2', 'fonts/rubik-arabic.woff2',
-  // v43 (Perf#7): CSS bundles are no longer force-precached here; cacheFirst()
-  // below caches each one lazily the first time a page actually requests it.
+  // CSS bundles: the precached pages above are useless offline without their CSS
+  // (subpages use 349095aa, home pages use 78733bf1 + 9ae346ed), so they are precached too.
+  // If a CSS file is renamed (new hash), update its name here.
+  'assets/349095aa.css', 'assets/78733bf1.css', 'assets/9ae346ed.css',
 ].map(function (p) { return new URL(p, BASE).href; });
 
 self.addEventListener('install', function (e) {
@@ -56,9 +58,16 @@ function cacheFirst(request) {
 }
 
 function networkFirst(request) {
-  var network = fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
-  var slow = new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 4000); });
-  return Promise.race([network, slow]).then(function (res) { return save(request, res); }).catch(function () {
+  // The network response is always saved, even if it arrives after the 4s mark.
+  var network = fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    .then(function (res) { return save(request, res); });
+  network.catch(function () {}); // avoid an unhandled rejection when the cache already answered
+  // After 4s: show the saved copy of THIS page if there is one; if not, keep waiting
+  // for the network instead of showing a different page (the home page) under this URL.
+  var slow = new Promise(function (resolve) { setTimeout(resolve, 4000); }).then(function () {
+    return caches.match(request, { ignoreSearch: true }).then(function (hit) { return hit || network; });
+  });
+  return Promise.race([network, slow]).catch(function () {
     return caches.match(request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
       if (request.mode === 'navigate') {
